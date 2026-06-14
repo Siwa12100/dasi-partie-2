@@ -16,9 +16,8 @@
                 <a href="historiqueEleve.html">Historique</a>
             </div>
             
-            <p id="prenom-compte">MISSINGNO</p>
+            <p id="prenom-compte"></p>
         </header>
-
 
         <h1 class="form-title">Historique</h1>
         
@@ -99,16 +98,6 @@
                     `;
                     
                     detailsContainer.innerHTML = html;
-                }
-            }
-
-            async function recupererPrenomCompte() {
-                const sessionStorage = window.sessionStorage;
-                const prenom = sessionStorage.getItem("prenom");
-
-                if (prenom) {
-                    const prenomContainer = document.getElementById("prenom-compte");
-                    prenomContainer.innerText = prenom;
                 }
             }
 

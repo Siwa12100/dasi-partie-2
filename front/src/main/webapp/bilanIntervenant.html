@@ -14,116 +14,110 @@
                 <p>INSTRUCT'IF</p>
             </div>
             
-            <p>Matis</p>
+            <p id="prenom-compte"></p>
         </header>
-
 
         <h1 class="form-title">Bilan</h1>
         
         <div class="dual-container">
             <div class="bilan-left">
                 <div class="details">
-                    <p>Eleve : John Doe</p>
-                    <p>Niveau : 4e</p>
-                    <p>Durée de la séance : 1 heure</p>
-                    <p>Date de la séance : 01/01/2023</p>
+                    <p>Eleve : <span id="eleve-name"></span></p>
+                    <p>Niveau : <span id="eleve-niveau"></span></p>
+                    <p>Durée de la séance : <span id="seance-duree"></span></p>
+                    <p>Date de la séance : <span id="seance-date"></span></p>
                 </div>
-                <a href="historiqueEleve.html" class="btn">Retour à l'accueil</a>
-                <a href="demandeEleve.html" class="btn">Accéder à la fiche de l'élève</a>
+                <a href="tableauBordIntervenant.html" class="btn">Retour à l'accueil</a>
+                <a id="eleve-link" href="#" class="btn">Accéder à la fiche de l'élève</a>
             </div>
 
             <div class="bilan-right">
-                <form>
-                    <p>Bilan de la séance du 21/01/2023</p>
+                <form id="form">
+                    <p>Bilan de la séance du <span id="seance-date-title"></span></p>
 
                     <div class="label-input">
-                        <label for="inputMail">A :</label>
-                        <input id="inputMail" type="text" readonly />
+                        <label for="inputReceiver">A :</label>
+                        <input id="inputReceiver" type="text" readonly />
                     </div>
                     
                     <div class="label-input">
-                        <label for="inputPassword">De :</label>
-                        <input id="inputPassword" type="text" readonly />
+                        <label for="inputSender">De :</label>
+                        <input id="inputSender" type="text" readonly />
                     </div>
 
                     <div class="label-input">
-                        <label for="inputPassword">Sujet :</label>
-                        <input id="inputPassword" type="text" readonly />
+                        <label for="inputSubject">Sujet :</label>
+                        <input id="inputSubject" type="text" />
                     </div>
 
-                    <textarea placeholder="Bilan de la séance">Oui.</textarea>
+                    <textarea id="textAreaBilan" placeholder="Bilan de la séance">Oui.</textarea>
 
                     <div class="label-input">
-                        <button class="btn">Envoyer</button>
+                        <button class="btn" type="submit">Envoyer</button>
                     </div>
                 </form>
             </div>
         </div>
 
         <script>
-            var toggler = document.getElementsByClassName("caret");
-            var i;
+            function initPage() {
+                document.getElementById('form').addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    soumettreBilan();
+                });
+                recupererSeance();
+            };
 
-            for (i = 0; i < toggler.length; i++) {
-            toggler[i].addEventListener("click", function() {
-                this.parentElement.querySelector(".nested").classList.toggle("active");
-                this.classList.toggle("caret-down");
-            });
+            async function recupererSeance() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const idSceance = urlParams.get('id');
+                const jsonResponse = await getRequest(
+                    './api/seances/recuperer?id=' + idSceance, 
+                    "Impossible de charger la séance pour le bilan."
+                );
+                if (jsonResponse) {
+                    const eleveNameSpan = document.getElementById("eleve-name");
+                    const eleveNiveauSpan = document.getElementById("eleve-niveau");
+                    const seanceDureeSpan = document.getElementById("seance-duree");
+                    const seanceDateSpan = document.getElementById("seance-date");
+                    const seanceDateTitleSpan = document.getElementById("seance-date-title");
+                    const inputReceiver = document.getElementById("inputReceiver");
+                    const inputSender = document.getElementById("inputSender");
+                    const eleveLink = document.getElementById("eleve-link");
+
+                    eleveLink.href = "ficheEleve.html?id=" + jsonResponse["eleve"]?.["id"];
+                    eleveNameSpan.textContent = jsonResponse["eleve"]?.["prenom"] + " " + jsonResponse["eleve"]?.["nom"];
+                    eleveNiveauSpan.textContent = jsonResponse["eleve"]?.["niveau"];
+                    seanceDureeSpan.textContent = jsonResponse["duree"];
+                    seanceDateSpan.textContent = jsonResponse["dateHeure"];
+                    seanceDateTitleSpan.textContent = jsonResponse["dateHeure"];
+                    inputReceiver.value = jsonResponse["eleve"]?.["prenom"] + " " + jsonResponse["eleve"]?.["nom"] + " (" + jsonResponse["eleve"]?.["mail"] + ")";
+                    inputSender.value = jsonResponse["intervenant"]?.["prenom"] + " " + jsonResponse["intervenant"]?.["nom"] + " (" + jsonResponse["intervenant"]?.["mail"] + ")";
+                }
             }
 
-            function initPage() {
-                console.log("Initialisation de la page");
-                listerDemandes();
-                const boutonLister = document.getElementById('bouton-lister-demandes');
-                if (boutonLister) {
-                    boutonLister.addEventListener('click', function() {
-                        console.log("Click sur le bouton 'Lister demandes'");
-                        listerDemandes();
+            async function soumettreBilan() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const idSceance = urlParams.get('id');
+                const bilanText = document.getElementById("textAreaBilan").value;
+
+                if (bilanText === "") return;
+
+                const url = './api/seances/bilan';
+                const body = {
+                    id: idSceance,
+                    compteRendu: bilanText
+                };
+
+                const jsonResponse = await postRequest(url, body, "Impossible d'envoyer le bilan.");
+                if (jsonResponse) {
+                    swal("Succès", "Le bilan a été envoyé avec succès.", "success")
+                    .then(() => {
+                        window.location.href = "tableauBordIntervenant.html";
                     });
                 }
-            };
-            
-            async function listerDemandes() {
-                console.log("Appel de l'Action: Consulter liste demandes");
-                const jsonResponse = await getRequestWithFallback(
-                    [
-                        './api/seances/historiqueIntervenant',
-                        './ActionServlet?todo=consulter-liste-demandes'
-                    ],
-                    "Impossible de charger les séances pour le bilan."
-                );
-                console.log(jsonResponse);
-                if (jsonResponse) {
-                    console.log('Affichage de la liste de demandes');
-                    const listeContainer = document.getElementById("liste-demandes");
-                    if (!listeContainer) {
-                        return;
-                    }
-                    const demandes = Array.isArray(jsonResponse)
-                        ? jsonResponse.map(function(seance) {
-                            return {
-                                id: seance?.id,
-                                description: seance?.messageDemande,
-                                dateCreation: seance?.dateHeure
-                            };
-                        })
-                        : (jsonResponse["demandes"] || []);
-                    
-                    let html = "";
-                    for (const demande of demandes) {
-                        html += `
-                            <li>#` + demande["id"] + ` : ` + demande["description"] + ` faite le ` + demande["dateCreation"] + `</li>
-                        `;
-            
-                        //const elmtLi = document.createElement("li");
-                        //const elmtTxt = document.createTextNode(demande["description"]);
-                        //elmtLi.appendChild(elmtTxt);
-                        //listeContainer.appendChild(elmtLi);
-                    }
-                    
-                    listeContainer.innerHTML = html;
-                }
             }
+
             window.onload = initPage;
         </script>
     </body>

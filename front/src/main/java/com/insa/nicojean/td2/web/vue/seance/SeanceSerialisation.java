@@ -55,7 +55,8 @@ public class SeanceSerialisation extends Serialisation {
       jsonSeance.add("eleve", Json.createObjectBuilder()
           .add("id", s.getEleve().getId())
           .add("nom", s.getEleve().getNom())
-          .add("prenom", s.getEleve().getPrenom()));
+          .add("prenom", s.getEleve().getPrenom())
+          .add("mail", s.getEleve().getMail()));
 
       jsonSeance.add("theme", Json.createObjectBuilder()
           .add("id", s.getTheme().getId())
@@ -68,7 +69,8 @@ public class SeanceSerialisation extends Serialisation {
         jsonSeance.add("intervenant", Json.createObjectBuilder()
             .add("id", s.getIntervenant().getId())
             .add("nom", s.getIntervenant().getNom())
-            .add("prenom", s.getIntervenant().getPrenom()));
+            .add("prenom", s.getIntervenant().getPrenom())
+            .add("mail", s.getIntervenant().getMail()));
       } else {
         jsonSeance.addNull("intervenant");
       }

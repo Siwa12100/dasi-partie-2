@@ -56,26 +56,12 @@ async function getRequest(url, genericErrorMessage, silentError) {
     );
 }
 
-async function getRequestWithFallback(urls, genericErrorMessage) {
-    for (const url of urls) {
-        const jsonResponse = await getRequest(url, genericErrorMessage, true);
-        if (jsonResponse !== null) {
-            return jsonResponse;
-        }
+async function recupererPrenomCompte() {
+    const sessionStorage = window.sessionStorage;
+    const prenom = sessionStorage.getItem("prenom");
+
+    if (prenom) {
+        const prenomContainer = document.getElementById("prenom-compte");
+        prenomContainer.innerText = prenom;
     }
-
-    swal("Oups !", genericErrorMessage, "error");
-    return null;
-}
-
-async function postRequestWithFallback(urls, body, genericErrorMessage) {
-    for (const url of urls) {
-        const jsonResponse = await postRequest(url, body, genericErrorMessage, true);
-        if (jsonResponse !== null) {
-            return jsonResponse;
-        }
-    }
-
-    swal("Oups !", genericErrorMessage, "error");
-    return null;
 }

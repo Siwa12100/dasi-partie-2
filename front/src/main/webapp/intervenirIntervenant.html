@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Connexion élève</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css" />
+        <script src="lib/sweetalert.min.js"></script>
+        <script src="script.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="nav">
+                <p>INSTRUCT'IF</p>
+                <a href="intervenirIntervenant.html">Intervenir</a>
+                <a href="tableauBordIntervenant.html">Tableau de bord</a>
+            </div>
+            
+            <p id="prenom-compte"></p>
+        </header>
+
+
+        <h1 class="form-title" id="statut-demande">Intervention demandée</h1>
+        
+        <div class="details" id="no-seance">
+            <p>Aucune intervention n'est actuellement attribuée à votre compte.</p>
+        </div>
+
+        <form id="form" class="login-form">
+            <div class="label-input">
+                <h1><span id="nom-eleve"></span> - <span id="classe-eleve"></span></h1>
+                <a href="#" class="btn blue" id="eleve-link">Voir fiche de l'élève</a>
+            </div>
+
+            <p>Thème : <span id="theme-demande"></span></p>
+            <p>Description :</p>
+            <p id="description-demande"></p>
+
+            <div class="label-input">
+                <button id="refuser-btn" class="btn red" type="button">Refuser</button>
+                <button id="accepter-btn" class="btn green" type="button">Accepter</button>
+
+                <button id="terminer-btn" class="btn red" type="button">Terminer</button>
+                <button id="rejoindre-btn" class="btn blue" type="button">Rejoindre</button>
+            </div>
+        </form>
+
+        <script>
+            let idSeance = null;
+            let lienVisio = null;
+
+            function initPage() {
+                recupererPrenomCompte();
+                recupererSeanceAttribuee();
+
+                const noSeanceContainer = document.getElementById("no-seance");
+                noSeanceContainer.style.display = "none";
+
+                const refuserBtn = document.getElementById("refuser-btn");
+                const accepterBtn = document.getElementById("accepter-btn");
+                const terminerBtn = document.getElementById("terminer-btn");
+                const rejoindreBtn = document.getElementById("rejoindre-btn");
+
+                refuserBtn.style.display = "none";
+                accepterBtn.style.display = "none";
+                terminerBtn.style.display = "none";
+                rejoindreBtn.style.display = "none";
+
+                refuserBtn.addEventListener('click', function() {
+                    refuserIntervention();
+                });
+                accepterBtn.addEventListener('click', function() {
+                    accepterIntervention();
+                });
+                terminerBtn.addEventListener('click', function() {
+                    terminerIntervention();
+                });
+                rejoindreBtn.addEventListener('click', function() {
+                    rejoindreIntervention();
+                });
+            };
+
+            async function recupererSeanceAttribuee() {
+                const jsonResponse = await getRequest(
+                    './api/seances/recupererAttribuee', 
+                    "Impossible de charger la séance attribuée."
+                );
+                
+                if (jsonResponse) {
+                    const seance = jsonResponse["seance"];
+                    if (seance) {
+                        const statutDemande = document.getElementById("statut-demande");
+                        const nomEleveSpan = document.getElementById("nom-eleve");
+                        const classeEleveSpan = document.getElementById("classe-eleve");
+                        const themeDemandeSpan = document.getElementById("theme-demande");
+                        const descriptionDemande = document.getElementById("description-demande");
+                        const eleveLink = document.getElementById("eleve-link");
+
+                        if (seance["statut"] === "EnAttente") {
+                            statutDemande.textContent = "Intervention en attente";
+                            refuserBtn.style.display = "inline-block";
+                            accepterBtn.style.display = "inline-block";
+                        } else if (seance["statut"] === "EnCours") {
+                            statutDemande.textContent = "Intervention acceptée";
+                            terminerBtn.style.display = "inline-block";
+                            rejoindreBtn.style.display = "inline-block";
+                        }
+                        
+                        nomEleveSpan.textContent = seance["eleve"]["prenom"] + " " + seance["eleve"]["nom"];
+                        classeEleveSpan.textContent = seance["eleve"]["classe"] || "MISSINGNO";
+                        themeDemandeSpan.textContent = seance["theme"]["nom"] || "MISSINGNO";
+                        descriptionDemande.textContent = seance["description"] || "MISSINGNO";
+                        eleveLink.href = `./ficheEleve.html?id=${seance["eleve"]["id"]}`;
+                        
+                        idSeance = seance["id"];
+                        lienVisio = seance["lienVisio"];
+                    } else {
+                        const noSeanceContainer = document.getElementById("no-seance");
+                        noSeanceContainer.style.display = "block";
+                    }
+                }
+            }
+            
+            async function refuserIntervention() {
+                if (idSeance) {
+                    const jsonResponse = await postRequest(
+                        './api/seances/refuser',
+                        { id: idSeance },
+                        "Impossible de refuser l'intervention."
+                    );
+                    if (jsonResponse) {
+                        swal("Intervention refusée avec succès !", "Vous pouvez maintenant attendre une nouvelle intervention.", "success")
+                        .then(() => {
+                            window.location.reload();
+                        });
+                    }
+                }
+            }
+
+            async function accepterIntervention() {
+                if (idSeance) {
+                    const jsonResponse = await postRequest(
+                        './api/seances/accepter',
+                        { id: idSeance },
+                        "Impossible d'accepter l'intervention."
+                    );
+                    if (jsonResponse) {
+                        swal("Intervention acceptée avec succès !", "Vous pouvez maintenant rejoindre l'intervention.", "success")
+                        .then(() => {
+                            window.location.reload();
+                        });
+                    }
+                }
+            }
+
+            async function terminerIntervention() {
+                if (idSeance) {
+                    const jsonResponse = await postRequest(
+                        './api/seances/terminer',
+                        { id: idSeance },
+                        "Impossible de terminer l'intervention."
+                    );
+                    if (jsonResponse) {
+                        window.location.href = "bilanIntervenant.html?id=" + idSeance;
+                    }
+                }
+            }
+
+            async function rejoindreIntervention() {
+                if (lienVisio) {
+                    window.open(lienVisio, '_blank');
+                }
+            }
+
+            window.onload = initPage;
+        </script>
+    </body>
+</html>

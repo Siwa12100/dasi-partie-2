@@ -12,19 +12,54 @@
         <header>
             <div class="nav">
                 <p>INSTRUCT'IF</p>
-                <a href="demandeEleve.html">Faire demande</a>
-                <a href="historiqueEleve.html">Historique</a>
+                <a href="intervenirIntervenant.html">Intervenir</a>
+                <a href="tableauBordIntervenant.html">Tableau de bord</a>
             </div>
             
-            <p>Matis</p>
+            <p id="prenom-compte"></p>
         </header>
 
         <h1 class="form-title">Fiche élève</h1>
         
         <div>
-            <p>Nom : Dupont</p>
-            <p>Prénom : Jean</p>
-            <p>Email : jean.dupont@example.com</p>
+            <p>Nom : <span id="nom-eleve"></span></p>
+            <p>Prénom : <span id="prenom-eleve"></span></p>
+            <p>Email : <span id="email-eleve"></span></p>
         </div>
+
+        <script>
+            var toggler = document.getElementsByClassName("caret");
+            var i;
+
+            for (i = 0; i < toggler.length; i++) {
+            toggler[i].addEventListener("click", function() {
+                this.parentElement.querySelector(".nested").classList.toggle("active");
+                this.classList.toggle("caret-down");
+            });
+            }
+
+            function initPage() {
+                recupererPrenomCompte();
+                recupererEleve();
+            };
+
+            async function recupererEleve() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const idEleve = urlParams.get('id');
+
+                const jsonResponse = await getRequest(
+                    `./api/eleves/recuperer?id=${idEleve}`,
+                    "Impossible de charger les informations de l'élève."
+                );
+                console.log(jsonResponse);
+                if (jsonResponse) {
+                    document.getElementById("nom-eleve").textContent = jsonResponse.nom || "MISSINGNO";
+                    document.getElementById("prenom-eleve").textContent = jsonResponse.prenom || "MISSINGNO";
+                    document.getElementById("email-eleve").textContent = jsonResponse.email || "MISSINGNO";
+                }
+            }
+
+            window.onload = initPage;
+        </script>
     </body>
 </html>

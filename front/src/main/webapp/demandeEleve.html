@@ -16,30 +16,17 @@
                 <a href="historiqueEleve.html">Historique</a>
             </div>
             
-            <p>Matis</p>
+            <p id="prenom-compte"></p>
         </header>
 
         <h1 class="form-title">Demande</h1>
         
         <div class="dual-container">
-            <ul class="tree-view">
-                <li><span class="caret">Beverages</span>
-                    <ul class="nested">
-                        <li>Water</li>
-                        <li>Coffee</li>
-                    </ul>
-                </li>
-                <li><span class="caret">Beverages</span>
-                    <ul class="nested">
-                        <li>Water</li>
-                        <li>Coffee</li>
-                    </ul>
-                </li>
-            </ul>
+            <ul class="tree-view"></ul>
 
             <form id="form" class="login-form">
                 <div class="label-input">
-                    <input id="inputTheme" type="text" placeholder="Theme sélectionné : Aucun" />
+                    <input id="inputTheme" type="text" placeholder="Theme sélectionné : Aucun" readonly />
                 </div>
                 
                 <div class="label-input">
@@ -47,76 +34,96 @@
                 </div>
 
                 <div class="label-input">
-                    <button class="btn">Faire une demande</button>
+                    <button class="btn" type="submit">Faire une demande</button>
                 </div>
             </form>
         </div>
 
         <script>
-            var toggler = document.getElementsByClassName("caret");
-            var i;
-
-            for (i = 0; i < toggler.length; i++) {
-            toggler[i].addEventListener("click", function() {
-                this.parentElement.querySelector(".nested").classList.toggle("active");
-                this.classList.toggle("caret-down");
-            });
-            }
+            let selectedThemeId = null;
 
             function initPage() {
-                console.log("Initialisation de la page");
-                listerDemandes();
-                const boutonLister = document.getElementById('bouton-lister-demandes');
-                if (boutonLister) {
-                    boutonLister.addEventListener('click', function() {
-                        console.log("Click sur le bouton 'Lister demandes'");
-                        listerDemandes();
-                    });
-                }
+                recupererPrenomCompte();
+                recupererMatieres();
+
+                document.getElementById('form').addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    soumettreDemande();
+                });
             };
-            
-            async function listerDemandes() {
-                console.log("Appel de l'Action: Consulter liste demandes");
-                const jsonResponse = await getRequestWithFallback(
-                    [
-                        './api/seances/historiqueEleve',
-                        './api/seances/historiqueIntervenant',
-                        './ActionServlet?todo=consulter-liste-demandes'
-                    ],
-                    "Impossible de charger la liste des demandes."
+
+            async function recupererMatieres() {
+                const jsonResponse = await getRequest(
+                    './api/matieres/listerMatieres',
+                    "Impossible de charger les matières."
                 );
                 console.log(jsonResponse);
                 if (jsonResponse) {
-                    console.log('Affichage de la liste de demandes');
-                    const listeContainer = document.getElementById("liste-demandes");
-                    if (!listeContainer) {
-                        return;
-                    }
-                    const demandes = Array.isArray(jsonResponse)
-                        ? jsonResponse.map(function(seance) {
-                            return {
-                                id: seance?.id,
-                                description: seance?.messageDemande,
-                                dateCreation: seance?.dateHeure
-                            };
-                        })
-                        : (jsonResponse["demandes"] || []);
-                    
-                    let html = "";
-                    for (const demande of demandes) {
-                        html += `
-                            <li>#` + demande["id"] + ` : ` + demande["description"] + ` faite le ` + demande["dateCreation"] + `</li>
+                    const matieres = jsonResponse["matieres"];
+                    const treeView = document.querySelector(".tree-view");
+                    matieres.forEach(matiere => {
+                        const li = document.createElement("li");
+                        li.innerHTML = `
+                            <span class="caret">${matiere.nom}</span>
+                            <ul class="nested" id="themes-${matiere.id}"></ul>
                         `;
-            
-                        //const elmtLi = document.createElement("li");
-                        //const elmtTxt = document.createTextNode(demande["description"]);
-                        //elmtLi.appendChild(elmtTxt);
-                        //listeContainer.appendChild(elmtLi);
-                    }
-                    
-                    listeContainer.innerHTML = html;
+                        li.addEventListener("click", function() {
+                            if (li.parentElement.length == 0) {
+                                recupererThemes(matiere.id);
+                            }
+                            
+                            li.parentElement.querySelector(".nested").classList.toggle("active");
+                            li.classList.toggle("caret-down");
+                        });
+                        treeView.appendChild(li);
+                    });
                 }
             }
+
+            async function recupererThemes(idMatiere) {
+                const jsonResponse = await getRequest(
+                    './api/themes/recupererThemesParMatiere?matiereId=' + idMatiere,
+                    "Impossible de charger les thèmes."
+                );
+                console.log(jsonResponse);
+                if (jsonResponse) {
+                    const themes = jsonResponse["themes"];
+                    const ulContainer = document.getElementById("themes-" + idMatiere);
+                    ulContainer.innerHTML = ""; // Clear previous themes
+                    themes.forEach(theme => {
+                        const li = document.createElement("li");
+                        li.textContent = theme.nom;
+                        li.addEventListener("click", function() {
+                            selectedThemeId = theme.id;
+                            document.getElementById("inputTheme").value = theme.nom;
+                        });
+                        ulContainer.appendChild(li);
+                    });
+                }
+            }
+
+            async function soumettreDemande() {
+                const themeId = selectedThemeId;
+                const description = document.getElementById("inputDescription").value;
+
+                if (!themeId || !description) {
+                    return;
+                }
+
+                const jsonResponse = await postRequest(
+                    './api/seances/demander',
+                    { idTheme: themeId, description: description },
+                    "Impossible de soumettre la demande."
+                );
+
+                if (jsonResponse) {
+                    swal("Demande soumise avec succès !", "Votre demande a été envoyée.", "success")
+                    .then(() => {
+                        window.location.href = "historiqueEleve.html";
+                    });
+                }
+            }
+            
             window.onload = initPage;
         </script>
     </body>

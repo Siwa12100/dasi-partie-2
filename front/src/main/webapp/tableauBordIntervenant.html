@@ -14,100 +14,137 @@
         <header>
             <div class="nav">
                 <p>INSTRUCT'IF</p>
-                <a href="demandeIntervention.html">Intervenir</a>
-                <a href="historiqueEleve.html">Tableau de bord</a>
+                <a href="intervenirIntervenant.html">Intervenir</a>
+                <a href="tableauBordIntervenant.html">Tableau de bord</a>
             </div>
             
-            <p>Emma</p>
+            <p id="prenom-compte"></p>
         </header>
 
-        <div class="dual-container">
-            <div id="osm-map"></div>
+        <div id="osm-map"></div>
 
-            <div class="details">
-                <div class="stat-block">
-                    <p>0,5 h</p>
-                    <p>oui</p>
-                </div>
-                <div class="stat-block">
-                    <p>0,5 h</p>
-                    <p>oui</p>
-                </div>
-                <div class="point-detail-block">
-                    <p>Nom : zzz</p>
-                    <p>Adresse : 123 Rue de la Paix</p>
-                    <p>Académie : Paris</p>
-                    <p>Privée : Non</p>
-                    <p>IPS : 42</p>
-                </div>
+        <h1 class="form-title">Historique</h1>
+        
+        <div class="dual-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Thème</th>
+                        <th>Elève</th>
+                        <th>Voir plus</th>
+                    </tr>
+                </thead>
+                <tbody id="liste-demandes">
+                </tbody>
+            </table>
+
+            <div class="details" id="details">
+                <p>Cliquez sur la 🔎 d'une séance pour voir les détails.</p>
             </div>
         </div>
 
         <script>
             function initPage() {
-                // Where you want to render the map.
-                var element = document.getElementById('osm-map');
+                recupererPrenomCompte();
+                listerHistoriqueIntervenant();
+                recupererStatistiques();
 
-                // Create Leaflet map on map element.
-                var map = L.map(element);
-
-                // Add OSM tile layer to the Leaflet map.
+                let element = document.getElementById('osm-map');
+                let map = L.map(element);
                 L.tileLayer('http://{s}.tile.osm.org/{z}/{x}/{y}.png', {
                     attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
-
-                // Target's GPS coordinates.
-                var target = L.latLng('47.50737', '19.04611');
-
-                // Set map's center to target with zoom 14.
+                let target = L.latLng('47.50737', '19.04611');
                 map.setView(target, 14);
-
-                // Place a marker on the same location.
-                L.marker(target).addTo(map);
             };
-            
-            async function listerDemandes() {
-                console.log("Appel de l'Action: Consulter liste demandes");
-                const jsonResponse = await getRequestWithFallback(
-                    [
-                        './api/statistiques/intervenant',
-                        './api/seances/historiqueIntervenant',
-                        './ActionServlet?todo=consulter-liste-demandes'
-                    ],
-                    "Impossible de charger les données du tableau de bord."
+
+            async function recupererStatistiques() {
+                const jsonResponse = await getRequest(
+                    './api/statistiques/intervenant', 
+                    "Impossible de charger les statistiques."
                 );
-                console.log(jsonResponse);
+
                 if (jsonResponse) {
-                    console.log('Affichage de la liste de demandes');
-                    const listeContainer = document.getElementById("liste-demandes");
-                    if (!listeContainer) {
-                        return;
+                    let element = document.getElementById('osm-map');
+                    let map = L.map(element);
+
+                    const statBlocks = document.querySelectorAll(".stat-block");
+                    statBlocks[0].querySelector("p").textContent = jsonResponse["moyenneDuree"] + " h";
+                    statBlocks[1].querySelector("p").textContent = jsonResponse["entretiensNb"] + " demandes";
+
+                    const colleges = jsonResponse["colleges"];
+                    for (const college of colleges) {
+                        let target = L.latLng(college.latitude || 0, college.longitude || 0);
+                        L.marker(target)
+                            .bindPopup(
+                                `<b>${college.nom || "Inconnu"}</b><br>` +
+                                `Adresse : ${college.adresse || "Inconnue"}<br>` +
+                                `Académie : ${college.academie || "Inconnue"}<br>` +
+                                `Privée : ${college.privee ? "Oui" : "Non"}<br>` +
+                                `IPS : ${college.ips || "Inconnu"}`
+                            )
+                            .addTo(map);
                     }
-                    const demandes = Array.isArray(jsonResponse)
-                        ? jsonResponse.map(function(seance) {
-                            return {
-                                id: seance?.id,
-                                description: seance?.messageDemande,
-                                dateCreation: seance?.dateHeure
-                            };
-                        })
-                        : (jsonResponse["demandes"] || []);
-                    
-                    let html = "";
-                    for (const demande of demandes) {
-                        html += `
-                            <li>#` + demande["id"] + ` : ` + demande["description"] + ` faite le ` + demande["dateCreation"] + `</li>
-                        `;
-            
-                        //const elmtLi = document.createElement("li");
-                        //const elmtTxt = document.createTextNode(demande["description"]);
-                        //elmtLi.appendChild(elmtTxt);
-                        //listeContainer.appendChild(elmtLi);
-                    }
-                    
-                    listeContainer.innerHTML = html;
                 }
             }
+            
+            async function listerHistoriqueIntervenant() {
+                const jsonResponse = await getRequest(
+                    './api/seances/historiqueIntervenant', 
+                    "Impossible de charger l'historique des séances."
+                );
+
+                if (jsonResponse) {
+                    const tbodyContainer = document.getElementById("liste-demandes");
+                    const seances = Array.isArray(jsonResponse)
+                        ? jsonResponse
+                        : (jsonResponse["seances"] || jsonResponse["sceances"] || []);
+                    
+                    let html = "";
+                    for (const sceance of seances) {
+                        const themeNom = sceance["theme"]?.["nom"] || sceance["theme"] || "-";
+                        const eleveNom = sceance["eleve"]
+                            ? ((sceance["eleve"]["prenom"] || "") + " " + (sceance["eleve"]["nom"] || "")).trim()
+                            : "-";
+                        html += `
+                            <tr>
+                                <td>` + sceance["id"] + `</td>
+                                <td>` + sceance["dateHeure"] + `</td>
+                                <td>` + themeNom + `</td>
+                                <td>` + eleveNom + `</td>
+                                <td><button onclick="voirDetails(` + sceance["id"] + `)">🔎</button></td>
+                            </tr>
+                        `;
+
+                        let target = L.latLng(sceance["eleve"]?.["college"]?.["latitude"] || 0, sceance["eleve"]?.["college"]?.["longitude"] || 0);
+                        L.marker(target).addTo(map);
+                    }
+                    tbodyContainer.innerHTML = html;
+                }
+            }
+
+            async function voirDetails(idSceance) {
+                const jsonResponse = await getRequest(
+                    './api/seances/recuperer?id=' + idSceance, 
+                    "Impossible de charger les détails de la séance."
+                );
+
+                if (jsonResponse) {
+                    const detailsContainer = document.getElementById("details");
+                    
+                    let html = `
+                        <p>Description :</p>
+                        <p>` + jsonResponse["messageDemande"] + `</p>
+                        <p>Bilan :</p>
+                        <p>` + jsonResponse["compteRendu"] + `</p>
+                    `;
+                    
+                    detailsContainer.innerHTML = html;
+                }
+            }
+
             window.onload = initPage;
         </script>
     </body>
