@@ -2,9 +2,12 @@ package com.insa.nicojean.td2.web.vue.matiere;
 
 import com.insa.nicojean.td2.web.vue.Serialisation;
 import instructif.metier.modele.Matiere;
+import jakarta.json.Json;
+import jakarta.json.JsonArrayBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.List;
 
 public class ListeMatieresSerialisation extends Serialisation {
@@ -13,13 +16,15 @@ public class ListeMatieresSerialisation extends Serialisation {
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         List<Matiere> matieres = (List<Matiere>) request.getAttribute("matieres");
         response.setContentType("application/json");
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < matieres.size(); i++) {
-            Matiere m = matieres.get(i);
-            sb.append("{\"id\":").append(m.getId()).append(",\"nom\":\"").append(m.getNom()).append("\"}");
-            if (i < matieres.size() - 1) sb.append(",");
+        JsonArrayBuilder liste = Json.createArrayBuilder();
+        for (Matiere matiere : matieres) {
+            liste.add(Json.createObjectBuilder()
+                    .add("id", matiere.getId())
+                    .add("nom", matiere.getNom()));
         }
-        sb.append("]");
-        response.getWriter().write(sb.toString());
+        try (PrintWriter out = response.getWriter()) {
+            out.print(liste.build().toString());
+            out.close();
+        }
     }
 }

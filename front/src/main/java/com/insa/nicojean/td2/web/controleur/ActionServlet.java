@@ -167,6 +167,7 @@ public class ActionServlet extends HttpServlet {
             case "/intervenants/authentifier": {
                 // Si déjà connecté, on court-circuite
                 if (request.getAttribute(REQUEST_INTERVENANT_ID) != null) {
+                    request.setAttribute("succes", true);
                     new SuccesSerialisation().appliquer(request, response);
                     break;
                 }

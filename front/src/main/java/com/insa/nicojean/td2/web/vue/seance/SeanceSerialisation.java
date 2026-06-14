@@ -2,9 +2,13 @@ package com.insa.nicojean.td2.web.vue.seance;
 
 import com.insa.nicojean.td2.web.vue.Serialisation;
 import instructif.metier.modele.SeanceSoutien;
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 
 public class SeanceSerialisation extends Serialisation {
 
@@ -12,36 +16,63 @@ public class SeanceSerialisation extends Serialisation {
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         SeanceSoutien s = (SeanceSoutien) request.getAttribute("seance");
         response.setContentType("application/json");
-        response.getWriter().write(serialiserSeance(s));
+      try (PrintWriter out = response.getWriter()) {
+        out.print(serialiserSeance(s));
+        out.close();
+      }
     }
 
     public static String serialiserSeance(SeanceSoutien s) {
         if (s == null) return "null";
-        StringBuilder sb = new StringBuilder();
-        sb.append("{")
-          .append("\"id\":").append(s.getId()).append(",")
-          .append("\"dateHeure\":\"").append(s.getDateHeure()).append("\",")
-          .append("\"statut\":\"").append(s.getStatut()).append("\",")
-          .append("\"messageDemande\":\"").append(s.getMessageDemande()).append("\",")
-          .append("\"lienVisio\":").append(s.getLienVisio() != null ? "\"" + s.getLienVisio() + "\"" : "null").append(",")
-          .append("\"duree\":").append(s.getDuree() != null ? s.getDuree() : "null").append(",")
-          .append("\"compteRendu\":").append(s.getCompteRendu() != null ? "\"" + s.getCompteRendu() + "\"" : "null").append(",")
-          .append("\"eleve\":{\"id\":").append(s.getEleve().getId())
-            .append(",\"nom\":\"").append(s.getEleve().getNom())
-            .append("\",\"prenom\":\"").append(s.getEleve().getPrenom()).append("\"},")
-          .append("\"theme\":{\"id\":").append(s.getTheme().getId())
-            .append(",\"nom\":\"").append(s.getTheme().getNom())
-            .append("\",\"matiere\":{\"id\":").append(s.getTheme().getMatiere().getId())
-            .append(",\"nom\":\"").append(s.getTheme().getMatiere().getNom()).append("\"}},")
-          .append("\"intervenant\":");
-        if (s.getIntervenant() != null) {
-            sb.append("{\"id\":").append(s.getIntervenant().getId())
-              .append(",\"nom\":\"").append(s.getIntervenant().getNom())
-              .append("\",\"prenom\":\"").append(s.getIntervenant().getPrenom()).append("\"}");
+      return serialiserSeanceJson(s).toString();
+    }
+
+    public static JsonObject serialiserSeanceJson(SeanceSoutien s) {
+      JsonObjectBuilder jsonSeance = Json.createObjectBuilder()
+          .add("id", s.getId())
+          .add("dateHeure", s.getDateHeure().toString())
+          .add("statut", s.getStatut().toString())
+          .add("messageDemande", String.valueOf(s.getMessageDemande()));
+
+      if (s.getLienVisio() != null) {
+        jsonSeance.add("lienVisio", s.getLienVisio());
         } else {
-            sb.append("null");
+        jsonSeance.addNull("lienVisio");
         }
-        sb.append("}");
-        return sb.toString();
+
+      if (s.getDuree() != null) {
+        jsonSeance.add("duree", s.getDuree());
+      } else {
+        jsonSeance.addNull("duree");
+      }
+
+      if (s.getCompteRendu() != null) {
+        jsonSeance.add("compteRendu", s.getCompteRendu());
+      } else {
+        jsonSeance.addNull("compteRendu");
+      }
+
+      jsonSeance.add("eleve", Json.createObjectBuilder()
+          .add("id", s.getEleve().getId())
+          .add("nom", s.getEleve().getNom())
+          .add("prenom", s.getEleve().getPrenom()));
+
+      jsonSeance.add("theme", Json.createObjectBuilder()
+          .add("id", s.getTheme().getId())
+          .add("nom", s.getTheme().getNom())
+          .add("matiere", Json.createObjectBuilder()
+              .add("id", s.getTheme().getMatiere().getId())
+              .add("nom", s.getTheme().getMatiere().getNom())));
+
+      if (s.getIntervenant() != null) {
+        jsonSeance.add("intervenant", Json.createObjectBuilder()
+            .add("id", s.getIntervenant().getId())
+            .add("nom", s.getIntervenant().getNom())
+            .add("prenom", s.getIntervenant().getPrenom()));
+      } else {
+        jsonSeance.addNull("intervenant");
+      }
+
+      return jsonSeance.build();
     }
 }

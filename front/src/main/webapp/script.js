@@ -1,5 +1,17 @@
-async function postRequest(url, body, genericErrorMessage) {
-    let jsonResponse = await fetch(url, {
+async function parseJsonSafe(httpResponse) {
+    try {
+        return await httpResponse.json();
+    } catch {
+        return null;
+    }
+}
+
+function buildHttpError(method, status, jsonResponse) {
+    return new Error("HTTP " + method + " error " + status + ": " + (jsonResponse?.message ?? "Erreur inconnue"));
+}
+
+async function postRequest(url, body, genericErrorMessage, silentError) {
+    return fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -7,49 +19,63 @@ async function postRequest(url, body, genericErrorMessage) {
         body: JSON.stringify(body)
     }).then(
         async function(httpResponse) {
-            let jsonResponse = null;
-
-            try {
-                jsonResponse = await httpResponse.json();
-            } catch {}
-            
+            const jsonResponse = await parseJsonSafe(httpResponse);
             if (!httpResponse.ok || jsonResponse?.succes === false) {
-                throw new Error("HTTP POST error " + httpResponse.status + ": " + (jsonResponse?.message ?? "Erreur inconnue"));
+                throw buildHttpError('POST', httpResponse.status, jsonResponse);
             }
             return jsonResponse;
         }
     ).catch(
         function(error) {
-            swal("Oups !", genericErrorMessage + " " + error, "error");
+            if (!silentError) {
+                swal("Oups !", genericErrorMessage + " " + error, "error");
+            }
             return null;
         }
     );
-
-    return jsonResponse;
 }
 
-async function getRequest(url, genericErrorMessage) {
-    let jsonResponse = await fetch(url, {
+async function getRequest(url, genericErrorMessage, silentError) {
+    return fetch(url, {
         method: 'GET'
     }).then(
-        function(httpResponse) {
-            let jsonResponse = null;
-
-            try {
-                jsonResponse = httpResponse.json();
-            } catch {}
-
+        async function(httpResponse) {
+            const jsonResponse = await parseJsonSafe(httpResponse);
             if (!httpResponse.ok || jsonResponse?.succes === false) {
-                throw new Error("HTTP GET error " + httpResponse.status + ": " + (jsonResponse?.message ?? "Erreur inconnue"));
+                throw buildHttpError('GET', httpResponse.status, jsonResponse);
             }
             return jsonResponse;
         }
     ).catch(
         function(error) {
-            swal("Oups !", genericErrorMessage + " " + error, "error");
+            if (!silentError) {
+                swal("Oups !", genericErrorMessage + " " + error, "error");
+            }
             return null;
         }
     );
+}
 
-    return jsonResponse;
+async function getRequestWithFallback(urls, genericErrorMessage) {
+    for (const url of urls) {
+        const jsonResponse = await getRequest(url, genericErrorMessage, true);
+        if (jsonResponse !== null) {
+            return jsonResponse;
+        }
+    }
+
+    swal("Oups !", genericErrorMessage, "error");
+    return null;
+}
+
+async function postRequestWithFallback(urls, body, genericErrorMessage) {
+    for (const url of urls) {
+        const jsonResponse = await postRequest(url, body, genericErrorMessage, true);
+        if (jsonResponse !== null) {
+            return jsonResponse;
+        }
+    }
+
+    swal("Oups !", genericErrorMessage, "error");
+    return null;
 }

@@ -68,26 +68,33 @@
             
             async function listerDemandes() {
                 console.log("Appel de l'Action: Consulter liste demandes");
-                let url = './ActionServlet?todo=consulter-liste-demandes';
-                let jsonResponse = await fetch(url)
-                        .then(
-                            function(httpResponse) {
-                                return httpResponse.json();
-                            }
-                        )
-                        .catch(
-                            function(error) {
-                                console.log(error);
-                                return null;
-                            }
-                        );
+                const jsonResponse = await getRequestWithFallback(
+                    [
+                        './api/statistiques/intervenant',
+                        './api/seances/historiqueIntervenant',
+                        './ActionServlet?todo=consulter-liste-demandes'
+                    ],
+                    "Impossible de charger les données du tableau de bord."
+                );
                 console.log(jsonResponse);
                 if (jsonResponse) {
                     console.log('Affichage de la liste de demandes');
                     const listeContainer = document.getElementById("liste-demandes");
+                    if (!listeContainer) {
+                        return;
+                    }
+                    const demandes = Array.isArray(jsonResponse)
+                        ? jsonResponse.map(function(seance) {
+                            return {
+                                id: seance?.id,
+                                description: seance?.messageDemande,
+                                dateCreation: seance?.dateHeure
+                            };
+                        })
+                        : (jsonResponse["demandes"] || []);
                     
                     let html = "";
-                    for (demande of jsonResponse["demandes"]) {
+                    for (const demande of demandes) {
                         html += `
                             <li>#` + demande["id"] + ` : ` + demande["description"] + ` faite le ` + demande["dateCreation"] + `</li>
                         `;

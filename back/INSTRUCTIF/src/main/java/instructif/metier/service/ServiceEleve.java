@@ -88,6 +88,9 @@ public class ServiceEleve {
         catch (AuthenticationException|NoResultException ex) {
             ex.printStackTrace();
         }
+        finally {
+            JpaUtil.fermerContextePersistance();
+        }
         return eleve;
     }
                 

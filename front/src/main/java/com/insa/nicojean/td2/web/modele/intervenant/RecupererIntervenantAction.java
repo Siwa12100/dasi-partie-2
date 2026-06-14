@@ -9,9 +9,13 @@ public class RecupererIntervenantAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long id = Long.parseLong(request.getParameter("id"));
-        ServiceIntervenant service = new ServiceIntervenant();
-        Intervenant intervenant = service.recupererIntervenant(id);
-        request.setAttribute("intervenant", intervenant);
+        try {
+            Long id = Long.parseLong(request.getParameter("id"));
+            ServiceIntervenant service = new ServiceIntervenant();
+            Intervenant intervenant = service.recupererIntervenant(id);
+            request.setAttribute("intervenant", intervenant);
+        } catch (Exception e) {
+            request.setAttribute("intervenant", null);
+        }
     }
 }

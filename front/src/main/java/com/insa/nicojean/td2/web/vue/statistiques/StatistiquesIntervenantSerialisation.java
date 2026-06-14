@@ -3,9 +3,13 @@ package com.insa.nicojean.td2.web.vue.statistiques;
 import com.insa.nicojean.td2.web.vue.Serialisation;
 import instructif.metier.modele.College;
 import instructif.metier.modele.StatistiquesIntervenant;
+import jakarta.json.Json;
+import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.List;
 
 public class StatistiquesIntervenantSerialisation extends Serialisation {
@@ -15,21 +19,23 @@ public class StatistiquesIntervenantSerialisation extends Serialisation {
         StatistiquesIntervenant stats = (StatistiquesIntervenant) request.getAttribute("stats");
         response.setContentType("application/json");
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("{")
-          .append("\"entretiensNb\":").append(stats.getEntretiensNb()).append(",")
-          .append("\"moyenneDuree\":").append(stats.getMoyenneDuree()).append(",")
-          .append("\"colleges\":[");
+      JsonArrayBuilder jsonColleges = Json.createArrayBuilder();
 
         List<College> colleges = stats.getColleges();
-        for (int i = 0; i < colleges.size(); i++) {
-            College c = colleges.get(i);
-            sb.append("{\"id\":").append(c.getId())
-              .append(",\"nom\":\"").append(c.getNom()).append("\"}");
-            if (i < colleges.size() - 1) sb.append(",");
+      for (College college : colleges) {
+        jsonColleges.add(Json.createObjectBuilder()
+            .add("id", college.getId())
+            .add("nom", college.getNom()));
         }
-        sb.append("]}");
 
-        response.getWriter().write(sb.toString());
+      JsonObjectBuilder json = Json.createObjectBuilder()
+          .add("entretiensNb", stats.getEntretiensNb())
+          .add("moyenneDuree", stats.getMoyenneDuree())
+          .add("colleges", jsonColleges);
+
+      try (PrintWriter out = response.getWriter()) {
+        out.print(json.build().toString());
+        out.close();
+      }
     }
 }

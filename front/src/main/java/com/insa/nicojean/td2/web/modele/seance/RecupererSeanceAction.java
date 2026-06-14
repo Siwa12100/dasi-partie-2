@@ -9,9 +9,13 @@ public class RecupererSeanceAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long id = Long.parseLong(request.getParameter("id"));
-        ServiceSeanceSoutien service = new ServiceSeanceSoutien();
-        SeanceSoutien seance = service.recupererSeanceSoutien(id);
-        request.setAttribute("seance", seance);
+        try {
+            Long id = Long.parseLong(request.getParameter("id"));
+            ServiceSeanceSoutien service = new ServiceSeanceSoutien();
+            SeanceSoutien seance = service.recupererSeanceSoutien(id);
+            request.setAttribute("seance", seance);
+        } catch (Exception e) {
+            request.setAttribute("seance", null);
+        }
     }
 }

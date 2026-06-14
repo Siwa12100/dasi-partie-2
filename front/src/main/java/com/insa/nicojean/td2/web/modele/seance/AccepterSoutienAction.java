@@ -8,9 +8,13 @@ public class AccepterSoutienAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long id = Long.parseLong(request.getParameter("id"));
-        ServiceSeanceSoutien service = new ServiceSeanceSoutien();
-        boolean succes = service.accepterSoutien(id);
-        request.setAttribute("succes", succes);
+        try {
+            Long id = Long.parseLong(request.getParameter("id"));
+            ServiceSeanceSoutien service = new ServiceSeanceSoutien();
+            boolean succes = service.accepterSoutien(id);
+            request.setAttribute("succes", succes);
+        } catch (Exception e) {
+            request.setAttribute("succes", false);
+        }
     }
 }

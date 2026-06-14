@@ -10,7 +10,8 @@ public class SuccesSerialisation extends Serialisation {
     @Override
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
-        boolean succes = (boolean) request.getAttribute("succes");
+        Object succesAttr = request.getAttribute("succes");
+        boolean succes = succesAttr instanceof Boolean && (Boolean) succesAttr;
         try (PrintWriter out = response.getWriter()) {
             out.print(Json.createObjectBuilder().add("succes", succes).build().toString());
         }

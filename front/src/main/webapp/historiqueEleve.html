@@ -50,21 +50,29 @@
             };
             
             async function listerHistoriqueEleve() {
-                const url = './api/seances/historiqueEleve';
-                
-                const jsonResponse = await getRequest(url, "Impossible de charger l'historique des séances.");
+                const jsonResponse = await getRequestWithFallback(
+                    ['./api/seances/historiqueEleve', './ActionServlet?todo=historique-eleve'],
+                    "Impossible de charger l'historique des séances."
+                );
                 
                 if (jsonResponse) {
                     const tbodyContainer = document.getElementById("liste-sceances");
+                    const seances = Array.isArray(jsonResponse)
+                        ? jsonResponse
+                        : (jsonResponse["seances"] || jsonResponse["sceances"] || []);
                     
                     let html = "";
-                    for (sceance of jsonResponse["sceances"]) {
+                    for (const sceance of seances) {
+                        const themeNom = sceance["theme"]?.["nom"] || sceance["theme"] || "-";
+                        const intervenantNom = sceance["intervenant"]
+                            ? ((sceance["intervenant"]["prenom"] || "") + " " + (sceance["intervenant"]["nom"] || "")).trim()
+                            : "-";
                         html += `
                             <tr>
                                 <td>` + sceance["id"] + `</td>
                                 <td>` + sceance["dateHeure"] + `</td>
-                                <td>` + sceance["theme"] + `</td>
-                                <td>` + sceance["intervenant"] + `</td>
+                                <td>` + themeNom + `</td>
+                                <td>` + intervenantNom + `</td>
                                 <td><button onclick="voirDetails(` + sceance["id"] + `)">🔎</button></td>
                             </tr>
                         `;
@@ -75,9 +83,10 @@
             }
 
             async function voirDetails(idSceance) {
-                const url = './api/seances/recuperer?id=' + idSceance;
-                
-                const jsonResponse = await getRequest(url, "Impossible de charger les détails de la séance.");
+                const jsonResponse = await getRequestWithFallback(
+                    ['./api/seances/recuperer?id=' + idSceance, './ActionServlet?todo=recuperer-seance&id=' + idSceance],
+                    "Impossible de charger les détails de la séance."
+                );
                 
                 if (jsonResponse) {
                     const detailsContainer = document.getElementById("details");
