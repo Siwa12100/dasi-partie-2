@@ -12,8 +12,7 @@
     <class>instructif.metier.modele.Theme</class>
     <class>instructif.metier.modele.SeanceSoutien</class>
     <properties>
-      <!-- <property name="javax.persistence.jdbc.url" value="jdbc:mysql://dasi-mariadb:3306/INSTRUCTIF-DB"/> -->
-      <property name="javax.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/DASI-DB"/>
+      <property name="javax.persistence.jdbc.url" value="jdbc:mysql://dasi-mariadb:3306/INSTRUCTIF-DB"/>
 
       <!-- <property name="javax.persistence.jdbc.user" value="instructif"/> -->
       <!-- <property name="javax.persistence.jdbc.password" value="instructif"/> -->
