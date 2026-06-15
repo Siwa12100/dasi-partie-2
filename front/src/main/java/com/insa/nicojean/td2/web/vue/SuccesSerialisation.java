@@ -11,6 +11,10 @@ public class SuccesSerialisation extends Serialisation {
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
         boolean succes = (boolean) request.getAttribute("succes");
+        if (!succes) {
+            Integer code = (Integer) request.getAttribute("codeRetour");
+            response.setStatus(code != null ? code : HttpServletResponse.SC_BAD_REQUEST);
+        }
         try (PrintWriter out = response.getWriter()) {
             out.print(Json.createObjectBuilder().add("succes", succes).build().toString());
         }

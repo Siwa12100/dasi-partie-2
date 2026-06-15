@@ -20,6 +20,10 @@ public class AuthentifierEleveAction extends Action {
             request.setAttribute("eleve", eleve);
             if (eleve != null) {
                 request.setAttribute("eleveId", eleve.getId());
+                request.setAttribute("succes", true);
+            } else {
+                request.setAttribute("succes", false);
+                request.setAttribute("codeRetour", 401);
             }
         } catch (Exception e) {
             e.printStackTrace();
