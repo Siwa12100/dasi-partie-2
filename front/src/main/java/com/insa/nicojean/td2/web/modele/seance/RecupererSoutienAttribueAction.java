@@ -15,6 +15,7 @@ public class RecupererSoutienAttribueAction extends Action {
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             SeanceSoutien seance = service.recupererSoutienAttribue(idIntervenant);
             request.setAttribute("seance", seance);
+            request.setAttribute("allowNull", true);
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("seance", null);

@@ -141,14 +141,6 @@ public class ActionServlet extends HttpServlet {
                 break;
 
             case "/eleves/authentifier": {
-                // Si déjà connecté, on recharge l'élève depuis la BDD et on le renvoie
-                if (request.getAttribute(REQUEST_ELEVE_ID) != null) {
-                    Long eleveId = (Long) request.getAttribute(REQUEST_ELEVE_ID);
-                    Eleve eleve = new ServiceEleve().recupererEleve(eleveId);
-                    request.setAttribute("eleve", eleve);
-                    new EleveSerialisation().appliquer(request, response);
-                    break;
-                }
                 new AuthentifierEleveAction().execute(request);
                 // Après authentification réussie, on persiste l'id en session
                 ouvrirSessionEleve(request);
@@ -170,12 +162,6 @@ public class ActionServlet extends HttpServlet {
                 break;
 
             case "/intervenants/authentifier": {
-                // Si déjà connecté, on court-circuite
-                if (request.getAttribute(REQUEST_INTERVENANT_ID) != null) {
-                    request.setAttribute("succes", true);
-                    new SuccesSerialisation().appliquer(request, response);
-                    break;
-                }
                 new AuthentifierIntervenantAction().execute(request);
                 // Après authentification réussie, on persiste l'id en session
                 ouvrirSessionIntervenant(request);

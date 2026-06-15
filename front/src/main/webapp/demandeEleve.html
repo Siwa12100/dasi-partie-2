@@ -45,6 +45,8 @@
             function initPage() {
                 recupererPrenomCompte();
                 recupererMatieres();
+                
+                document.getElementById("inputTheme").value = "";
 
                 document.getElementById('form').addEventListener('submit', function(event) {
                     event.preventDefault();

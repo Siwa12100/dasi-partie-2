@@ -16,8 +16,13 @@ public class SeanceSerialisation extends Serialisation {
     @Override
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         SeanceSoutien s = (SeanceSoutien) request.getAttribute("seance");
+        boolean allowNull = false;
+        try {
+            allowNull = (boolean) request.getAttribute("allowNull");
+        } catch (Exception e) {}
+        
         response.setContentType("application/json");
-        if (s == null) {
+        if (s == null && allowNull == false) {
             Integer code = (Integer) request.getAttribute("codeRetour");
             response.setStatus(code != null ? code : HttpServletResponse.SC_BAD_REQUEST);
             String message = (String) request.getAttribute("message");

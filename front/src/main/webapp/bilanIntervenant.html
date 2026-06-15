@@ -60,6 +60,8 @@
         </div>
 
         <script>
+            let seanceId = null;
+            
             function initPage() {
                 document.getElementById('form').addEventListener('submit', function(event) {
                     event.preventDefault();
@@ -93,19 +95,19 @@
                     seanceDateTitleSpan.textContent = jsonResponse["dateHeure"];
                     inputReceiver.value = jsonResponse["eleve"]?.["prenom"] + " " + jsonResponse["eleve"]?.["nom"] + " (" + jsonResponse["eleve"]?.["mail"] + ")";
                     inputSender.value = jsonResponse["intervenant"]?.["prenom"] + " " + jsonResponse["intervenant"]?.["nom"] + " (" + jsonResponse["intervenant"]?.["mail"] + ")";
+                    
+                    seanceId = jsonResponse["id"];
                 }
             }
 
             async function soumettreBilan() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const idSceance = urlParams.get('id');
                 const bilanText = document.getElementById("textAreaBilan").value;
 
-                if (bilanText === "") return;
+                if (bilanText === "" || seanceId === null) return;
 
                 const url = './api/seances/bilan';
                 const body = {
-                    id: idSceance,
+                    id: seanceId,
                     compteRendu: bilanText
                 };
 
