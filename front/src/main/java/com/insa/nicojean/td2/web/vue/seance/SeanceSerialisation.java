@@ -59,6 +59,7 @@ public class SeanceSerialisation extends Serialisation {
           .add("id", s.getEleve().getId())
           .add("nom", s.getEleve().getNom())
           .add("prenom", s.getEleve().getPrenom())
+          .add("classe", s.getEleve().getClasse().getValeur())
           .add("mail", s.getEleve().getMail()));
 
       jsonSeance.add("theme", Json.createObjectBuilder()

@@ -25,7 +25,11 @@ public class StatistiquesIntervenantSerialisation extends Serialisation {
       for (College college : colleges) {
         jsonColleges.add(Json.createObjectBuilder()
             .add("id", college.getId())
-            .add("nom", college.getNom()));
+            .add("nom", college.getNom())
+            .add("adresse", college.getAdresse())
+            .add("academie", college.getAcademie())
+            .add("latitude", college.getLatitude())
+            .add("longitude", college.getLongitude()));
         }
 
       JsonObjectBuilder json = Json.createObjectBuilder()
