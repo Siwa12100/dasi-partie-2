@@ -31,6 +31,7 @@ public class AuthentifierIntervenantAction extends Action {
             request.setAttribute("succes", succes);
             if (succes) {
                 request.setAttribute("intervenantId", intervenant.getId());
+                request.setAttribute("prenom", intervenant.getPrenom());
             } else {
                 request.setAttribute("codeRetour", 401);
                 request.setAttribute("message", "Identifiants invalides");

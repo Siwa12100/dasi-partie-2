@@ -59,6 +59,7 @@
                 
                 const jsonResponse = await postRequest(url, body, "Impossible de se connecter.");
                 if (jsonResponse) {
+                    localStorage.setItem("prenom-compte", jsonResponse["prenom"]);
                     window.location.href = "historiqueEleve.html";
                 }
             }

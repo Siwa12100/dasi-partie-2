@@ -17,6 +17,7 @@ import instructif.metier.modele.Eleve;
 import instructif.metier.service.ServiceEleve;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -144,6 +145,8 @@ public class ActionServlet extends HttpServlet {
                 new AuthentifierEleveAction().execute(request);
                 // Après authentification réussie, on persiste l'id en session
                 ouvrirSessionEleve(request);
+                Cookie nameCookie = new Cookie("prenom-compte", (String) request.getAttribute("prenom"));
+                response.addCookie(nameCookie);
                 new EleveSerialisation().appliquer(request, response);
                 break;
             }
@@ -165,6 +168,8 @@ public class ActionServlet extends HttpServlet {
                 new AuthentifierIntervenantAction().execute(request);
                 // Après authentification réussie, on persiste l'id en session
                 ouvrirSessionIntervenant(request);
+                Cookie nameCookie = new Cookie("prenom-compte", (String) request.getAttribute("prenom"));
+                response.addCookie(nameCookie);
                 new SuccesSerialisation().appliquer(request, response);
                 break;
             }

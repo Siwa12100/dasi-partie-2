@@ -58,8 +58,7 @@ async function getRequest(url, genericErrorMessage, silentError) {
 }
 
 async function recupererPrenomCompte() {
-    const sessionStorage = window.sessionStorage;
-    const prenom = sessionStorage.getItem("prenom");
+    const prenom = localStorage.getItem('prenom-compte');
 
     if (prenom) {
         const prenomContainer = document.getElementById("prenom-compte");
