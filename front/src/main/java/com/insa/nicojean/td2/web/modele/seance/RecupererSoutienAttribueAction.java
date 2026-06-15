@@ -10,9 +10,16 @@ public class RecupererSoutienAttribueAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long idIntervenant = (Long) request.getAttribute(ActionServlet.REQUEST_INTERVENANT_ID);
-        ServiceSeanceSoutien service = new ServiceSeanceSoutien();
-        SeanceSoutien seance = service.recupererSoutienAttribue(idIntervenant);
-        request.setAttribute("seance", seance);
+        try {
+            Long idIntervenant = (Long) request.getAttribute(ActionServlet.REQUEST_INTERVENANT_ID);
+            ServiceSeanceSoutien service = new ServiceSeanceSoutien();
+            SeanceSoutien seance = service.recupererSoutienAttribue(idIntervenant);
+            request.setAttribute("seance", seance);
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("seance", null);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur lors de la récupération de la séance attribuée");
+        }
     }
 }

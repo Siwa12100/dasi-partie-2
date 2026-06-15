@@ -28,15 +28,16 @@ public class DemanderSoutienAction extends Action {
 
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             SeanceSoutien seance = service.demanderSoutien(eleve, theme, description);
-            request.setAttribute("succes", seance != null);
             request.setAttribute("seance", seance);
+            if (seance == null) {
+                request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Impossible de créer la demande de soutien");
+            }
         } catch (Exception e) {
             e.printStackTrace();
-            // Définir message erreur de la réponse http
-            request.setAttribute("erreur", "Erreur lors de l'authentification de l'élève");
-            // Modifier code retour http
-            request.setAttribute("codeRetour", 500);
             request.setAttribute("seance", null);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur lors de la demande de soutien");
         }
     }
 }

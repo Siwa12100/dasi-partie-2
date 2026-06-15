@@ -67,7 +67,7 @@ public class InscrireEleveAction extends Action {
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("succes", false);
-            request.setAttribute("codeRetour", 400);
+            request.setAttribute("codeRetour", 500);
             request.setAttribute("message", "Erreur lors de l'inscription");
         }
     }

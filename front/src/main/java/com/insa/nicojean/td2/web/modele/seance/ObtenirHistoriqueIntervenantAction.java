@@ -13,10 +13,16 @@ public class ObtenirHistoriqueIntervenantAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long idIntervenant = (Long) request.getAttribute(ActionServlet.REQUEST_INTERVENANT_ID);
-        Intervenant intervenant = new ServiceIntervenant().recupererIntervenant(idIntervenant);
-        ServiceSeanceSoutien service = new ServiceSeanceSoutien();
-        List<SeanceSoutien> seances = service.obtenirHistoriqueIntervenant(intervenant);
-        request.setAttribute("seances", seances);
+        try {
+            Long idIntervenant = (Long) request.getAttribute(ActionServlet.REQUEST_INTERVENANT_ID);
+            Intervenant intervenant = new ServiceIntervenant().recupererIntervenant(idIntervenant);
+            List<SeanceSoutien> seances = new ServiceSeanceSoutien().obtenirHistoriqueIntervenant(intervenant);
+            request.setAttribute("seances", seances);
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("seances", null);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur lors de la récupération de l'historique");
+        }
     }
 }

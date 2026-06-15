@@ -13,6 +13,8 @@ import com.insa.nicojean.td2.web.vue.seance.*;
 import com.insa.nicojean.td2.web.vue.statistiques.StatistiquesIntervenantSerialisation;
 
 import instructif.dao.JpaUtil;
+import instructif.metier.modele.Eleve;
+import instructif.metier.service.ServiceEleve;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -139,8 +141,11 @@ public class ActionServlet extends HttpServlet {
                 break;
 
             case "/eleves/authentifier": {
-                // Si déjà connecté, on court-circuite
+                // Si déjà connecté, on recharge l'élève depuis la BDD et on le renvoie
                 if (request.getAttribute(REQUEST_ELEVE_ID) != null) {
+                    Long eleveId = (Long) request.getAttribute(REQUEST_ELEVE_ID);
+                    Eleve eleve = new ServiceEleve().recupererEleve(eleveId);
+                    request.setAttribute("eleve", eleve);
                     new EleveSerialisation().appliquer(request, response);
                     break;
                 }
@@ -236,7 +241,6 @@ public class ActionServlet extends HttpServlet {
                 if (!exigerEleveConnecte(request, response)) break;
                 new DemanderSoutienAction().execute(request);
                 new SeanceSerialisation().appliquer(request, response);
-                new SuccesSerialisation().appliquer(request, response);
                 break;
 
             case "/seances/accepter":

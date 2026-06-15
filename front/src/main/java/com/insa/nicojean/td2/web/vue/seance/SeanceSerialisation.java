@@ -17,10 +17,20 @@ public class SeanceSerialisation extends Serialisation {
     public void appliquer(HttpServletRequest request, HttpServletResponse response) throws IOException {
         SeanceSoutien s = (SeanceSoutien) request.getAttribute("seance");
         response.setContentType("application/json");
-      try (PrintWriter out = response.getWriter()) {
-        out.print(serialiserSeance(s));
-        out.close();
-      }
+        if (s == null) {
+            Integer code = (Integer) request.getAttribute("codeRetour");
+            response.setStatus(code != null ? code : HttpServletResponse.SC_BAD_REQUEST);
+            String message = (String) request.getAttribute("message");
+            try (PrintWriter out = response.getWriter()) {
+                var b = Json.createObjectBuilder().add("succes", false);
+                if (message != null) b.add("message", message);
+                out.print(b.build().toString());
+            }
+            return;
+        }
+        try (PrintWriter out = response.getWriter()) {
+            out.print(serialiserSeance(s));
+        }
     }
 
     public static String serialiserSeance(SeanceSoutien s) {

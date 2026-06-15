@@ -15,7 +15,10 @@ public class RecupererSeanceAction extends Action {
             SeanceSoutien seance = service.recupererSeanceSoutien(id);
             request.setAttribute("seance", seance);
         } catch (Exception e) {
+            e.printStackTrace();
             request.setAttribute("seance", null);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur lors de la récupération de la séance");
         }
     }
 }
