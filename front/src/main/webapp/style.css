@@ -195,6 +195,7 @@ table tr td:nth-child(1) {
 
 .nested {
   display: none;
+  cursor: pointer;
 }
 
 .active {

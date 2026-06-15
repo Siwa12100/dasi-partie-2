@@ -49,8 +49,8 @@
             };
             
             async function listerHistoriqueEleve() {
-                const jsonResponse = await getRequestWithFallback(
-                    ['./api/seances/historiqueEleve', './ActionServlet?todo=historique-eleve'],
+                const jsonResponse = await getRequest(
+                    './api/seances/historiqueEleve',
                     "Impossible de charger l'historique des séances."
                 );
                 
@@ -82,8 +82,8 @@
             }
 
             async function voirDetails(idSceance) {
-                const jsonResponse = await getRequestWithFallback(
-                    ['./api/seances/recuperer?id=' + idSceance, './ActionServlet?todo=recuperer-seance&id=' + idSceance],
+                const jsonResponse = await getRequest(
+                    './api/seances/recuperer?id=' + idSceance,
                     "Impossible de charger les détails de la séance."
                 );
                 

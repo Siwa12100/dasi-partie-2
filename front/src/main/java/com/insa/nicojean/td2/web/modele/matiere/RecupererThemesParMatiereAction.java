@@ -10,7 +10,7 @@ public class RecupererThemesParMatiereAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long idMatiere = Long.parseLong(request.getParameter("idMatiere"));
+        Long idMatiere = Long.valueOf(request.getParameter("idMatiere"));
         ServiceMatiere service = new ServiceMatiere();
         List<Theme> themes = service.recupererThemesParMatiere(idMatiere);
         request.setAttribute("themes", themes);

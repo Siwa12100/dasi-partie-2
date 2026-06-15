@@ -59,21 +59,28 @@
                 );
                 console.log(jsonResponse);
                 if (jsonResponse) {
-                    const matieres = jsonResponse["matieres"];
                     const treeView = document.querySelector(".tree-view");
-                    matieres.forEach(matiere => {
+                    jsonResponse.forEach(matiere => {
                         const li = document.createElement("li");
-                        li.innerHTML = `
-                            <span class="caret">${matiere.nom}</span>
-                            <ul class="nested" id="themes-${matiere.id}"></ul>
-                        `;
+                        
+                        const span = document.createElement("span");
+                        span.classList.add("caret");
+                        span.innerText = matiere.nom;
+                        
+                        const ul = document.createElement("ul");
+                        ul.classList.add("nested");
+                        ul.id = "themes-" + matiere.id;
+                        
+                        li.appendChild(span);
+                        li.appendChild(ul);
+                        
                         li.addEventListener("click", function() {
-                            if (li.parentElement.length == 0) {
+                            if (ul.childElementCount === 0) {
                                 recupererThemes(matiere.id);
                             }
                             
-                            li.parentElement.querySelector(".nested").classList.toggle("active");
-                            li.classList.toggle("caret-down");
+                            ul.classList.toggle("active");
+                            span.classList.toggle("caret-down");
                         });
                         treeView.appendChild(li);
                     });
@@ -82,18 +89,18 @@
 
             async function recupererThemes(idMatiere) {
                 const jsonResponse = await getRequest(
-                    './api/themes/recupererThemesParMatiere?matiereId=' + idMatiere,
+                    './api/matieres/recupererThemesParMatiere?idMatiere=' + idMatiere,
                     "Impossible de charger les thèmes."
                 );
                 console.log(jsonResponse);
                 if (jsonResponse) {
-                    const themes = jsonResponse["themes"];
                     const ulContainer = document.getElementById("themes-" + idMatiere);
-                    ulContainer.innerHTML = ""; // Clear previous themes
-                    themes.forEach(theme => {
+                    ulContainer.innerHTML = "";
+                    jsonResponse.forEach(theme => {
                         const li = document.createElement("li");
                         li.textContent = theme.nom;
-                        li.addEventListener("click", function() {
+                        li.addEventListener("click", function(event) {
+                            event.stopPropagation();
                             selectedThemeId = theme.id;
                             document.getElementById("inputTheme").value = theme.nom;
                         });
