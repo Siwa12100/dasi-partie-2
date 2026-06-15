@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.format.DateTimeFormatter;
 
 public class SeanceSerialisation extends Serialisation {
 
@@ -27,10 +28,12 @@ public class SeanceSerialisation extends Serialisation {
       return serialiserSeanceJson(s).toString();
     }
 
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     public static JsonObject serialiserSeanceJson(SeanceSoutien s) {
       JsonObjectBuilder jsonSeance = Json.createObjectBuilder()
           .add("id", s.getId())
-          .add("dateHeure", s.getDateHeure().toString())
+          .add("dateHeure", s.getDateHeure() != null ? s.getDateHeure().format(DATE_FORMAT) : "")
           .add("statut", s.getStatut().toString())
           .add("messageDemande", String.valueOf(s.getMessageDemande()));
 
