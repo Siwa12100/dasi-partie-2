@@ -13,8 +13,15 @@ public class RefuserSoutienAction extends Action {
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             boolean succes = service.refuserSoutien(id);
             request.setAttribute("succes", succes);
+            if (!succes) {
+                request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Impossible de refuser cette séance");
+            }
         } catch (Exception e) {
+            e.printStackTrace();
             request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur serveur");
         }
     }
 }

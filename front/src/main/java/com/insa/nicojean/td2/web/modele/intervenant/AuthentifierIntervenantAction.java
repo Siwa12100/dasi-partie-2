@@ -27,12 +27,19 @@ public class AuthentifierIntervenantAction extends Action {
 
             ServiceIntervenant service = new ServiceIntervenant();
             Intervenant intervenant = service.authentifierIntervenant(mail, mdp);
-            request.setAttribute("succes", intervenant != null);
-            if (intervenant != null) {
+            boolean succes = intervenant != null;
+            request.setAttribute("succes", succes);
+            if (succes) {
                 request.setAttribute("intervenantId", intervenant.getId());
+            } else {
+                request.setAttribute("codeRetour", 401);
+                request.setAttribute("message", "Identifiants invalides");
             }
         } catch (Exception e) {
+            e.printStackTrace();
             request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur lors de l'authentification");
         }
     }
 }

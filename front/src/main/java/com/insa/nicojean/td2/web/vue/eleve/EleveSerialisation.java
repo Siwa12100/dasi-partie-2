@@ -31,6 +31,11 @@ public class EleveSerialisation extends Serialisation {
                     .add("commune", eleve.getCollege().getCommune())
                 );
         } else {
+            Integer code = (Integer) request.getAttribute("codeRetour");
+            response.setStatus(code != null ? code : HttpServletResponse.SC_UNAUTHORIZED);
+            json.add("succes", false);
+            String message = (String) request.getAttribute("message");
+            if (message != null) json.add("message", message);
             json.addNull("eleve");
         }
 
