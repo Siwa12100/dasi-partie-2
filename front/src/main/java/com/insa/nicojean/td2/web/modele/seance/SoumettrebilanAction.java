@@ -14,8 +14,15 @@ public class SoumettrebilanAction extends Action {
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             boolean succes = service.soumettreBilan(id, compteRendu);
             request.setAttribute("succes", succes);
+            if (!succes) {
+                request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Impossible de soumettre le bilan");
+            }
         } catch (Exception e) {
+            e.printStackTrace();
             request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur serveur");
         }
     }
 }

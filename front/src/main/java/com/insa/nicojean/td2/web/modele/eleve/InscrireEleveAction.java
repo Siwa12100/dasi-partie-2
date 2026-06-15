@@ -60,9 +60,15 @@ public class InscrireEleveAction extends Action {
 
             boolean ok = new ServiceEleve().inscrireEleve(eleve, codeEtablissement);
             request.setAttribute("succes", ok);
+            if (!ok) {
+                request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Inscription impossible (email ou établissement invalide)");
+            }
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 400);
+            request.setAttribute("message", "Erreur lors de l'inscription");
         }
     }
 }

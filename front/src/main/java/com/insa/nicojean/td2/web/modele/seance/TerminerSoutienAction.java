@@ -13,8 +13,15 @@ public class TerminerSoutienAction extends Action {
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             boolean succes = service.terminerSoutien(id);
             request.setAttribute("succes", succes);
+            if (!succes) {
+                request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Impossible de terminer cette séance");
+            }
         } catch (Exception e) {
+            e.printStackTrace();
             request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur serveur");
         }
     }
 }
