@@ -31,11 +31,13 @@ public class InscrireEleveAction extends Action {
             request.setAttribute("succes", ok);
             if (!ok) {
                 request.setAttribute("codeRetour", 400);
+                request.setAttribute("message", "Inscription impossible");
             }
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("succes", false);
             request.setAttribute("codeRetour", 400);
+            request.setAttribute("message", "Erreur lors de l'inscription");
         }
     }
 }

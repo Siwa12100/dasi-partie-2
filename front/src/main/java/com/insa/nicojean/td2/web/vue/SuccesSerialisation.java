@@ -16,7 +16,10 @@ public class SuccesSerialisation extends Serialisation {
             response.setStatus(code != null ? code : HttpServletResponse.SC_BAD_REQUEST);
         }
         try (PrintWriter out = response.getWriter()) {
-            out.print(Json.createObjectBuilder().add("succes", succes).build().toString());
+            var builder = Json.createObjectBuilder().add("succes", succes);
+            String message = (String) request.getAttribute("message");
+            if (message != null) builder.add("message", message);
+            out.print(builder.build().toString());
         }
     }
 }

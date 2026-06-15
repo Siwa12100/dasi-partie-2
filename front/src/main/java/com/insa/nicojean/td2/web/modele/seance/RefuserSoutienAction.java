@@ -8,9 +8,16 @@ public class RefuserSoutienAction extends Action {
 
     @Override
     public void execute(HttpServletRequest request) {
-        Long id = Long.parseLong(request.getParameter("id"));
-        ServiceSeanceSoutien service = new ServiceSeanceSoutien();
-        boolean succes = service.refuserSoutien(id);
-        request.setAttribute("succes", succes);
+        try {
+            Long id = Long.parseLong(request.getParameter("id"));
+            boolean succes = new ServiceSeanceSoutien().refuserSoutien(id);
+            request.setAttribute("succes", succes);
+            if (!succes) request.setAttribute("message", "Impossible de refuser cette séance");
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("succes", false);
+            request.setAttribute("codeRetour", 500);
+            request.setAttribute("message", "Erreur serveur");
+        }
     }
 }
