@@ -236,6 +236,7 @@ public class ActionServlet extends HttpServlet {
                 if (!exigerEleveConnecte(request, response)) break;
                 new DemanderSoutienAction().execute(request);
                 new SeanceSerialisation().appliquer(request, response);
+                new SuccesSerialisation().appliquer(request, response);
                 break;
 
             case "/seances/accepter":
