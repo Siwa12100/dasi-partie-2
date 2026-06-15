@@ -21,8 +21,6 @@ async function postRequest(url, body, genericErrorMessage, silentError) {
         async function(httpResponse) {
             const jsonResponse = await parseJsonSafe(httpResponse);
             
-            console.log(jsonResponse["succes"]);
-            
             if (!httpResponse.ok || (jsonResponse !== null && jsonResponse["succes"] === false)) {
                 throw buildHttpError('POST', httpResponse.status, jsonResponse);
             }
