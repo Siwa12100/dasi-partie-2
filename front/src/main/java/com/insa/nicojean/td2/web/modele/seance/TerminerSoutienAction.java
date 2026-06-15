@@ -2,6 +2,8 @@ package com.insa.nicojean.td2.web.modele.seance;
 
 import com.insa.nicojean.td2.web.modele.Action;
 import instructif.metier.service.ServiceSeanceSoutien;
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
 import jakarta.servlet.http.HttpServletRequest;
 
 public class TerminerSoutienAction extends Action {
@@ -9,7 +11,9 @@ public class TerminerSoutienAction extends Action {
     @Override
     public void execute(HttpServletRequest request) {
         try {
-            Long id = Long.parseLong(request.getParameter("id"));
+            JsonObject body = Json.createReader(request.getInputStream()).readObject();
+            
+            Long id = Long.valueOf(body.getInt("id"));
             ServiceSeanceSoutien service = new ServiceSeanceSoutien();
             boolean succes = service.terminerSoutien(id);
             request.setAttribute("succes", succes);

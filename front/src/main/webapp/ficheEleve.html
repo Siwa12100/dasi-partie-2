@@ -28,16 +28,6 @@
         </div>
 
         <script>
-            var toggler = document.getElementsByClassName("caret");
-            var i;
-
-            for (i = 0; i < toggler.length; i++) {
-            toggler[i].addEventListener("click", function() {
-                this.parentElement.querySelector(".nested").classList.toggle("active");
-                this.classList.toggle("caret-down");
-            });
-            }
-
             function initPage() {
                 recupererPrenomCompte();
                 recupererEleve();
@@ -55,7 +45,7 @@
                 if (jsonResponse) {
                     document.getElementById("nom-eleve").textContent = jsonResponse.nom || "MISSINGNO";
                     document.getElementById("prenom-eleve").textContent = jsonResponse.prenom || "MISSINGNO";
-                    document.getElementById("email-eleve").textContent = jsonResponse.email || "MISSINGNO";
+                    document.getElementById("email-eleve").textContent = jsonResponse.mail || "MISSINGNO";
                 }
             }
 

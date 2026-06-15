@@ -87,37 +87,39 @@
                 );
                 
                 if (jsonResponse) {
-                    const seance = jsonResponse["seance"];
-                    if (seance) {
-                        const statutDemande = document.getElementById("statut-demande");
-                        const nomEleveSpan = document.getElementById("nom-eleve");
-                        const classeEleveSpan = document.getElementById("classe-eleve");
-                        const themeDemandeSpan = document.getElementById("theme-demande");
-                        const descriptionDemande = document.getElementById("description-demande");
-                        const eleveLink = document.getElementById("eleve-link");
+                    const refuserBtn = document.getElementById("refuser-btn");
+                    const accepterBtn = document.getElementById("accepter-btn");
+                    const terminerBtn = document.getElementById("terminer-btn");
+                    const rejoindreBtn = document.getElementById("rejoindre-btn");
 
-                        if (seance["statut"] === "EnAttente") {
-                            statutDemande.textContent = "Intervention en attente";
-                            refuserBtn.style.display = "inline-block";
-                            accepterBtn.style.display = "inline-block";
-                        } else if (seance["statut"] === "EnCours") {
-                            statutDemande.textContent = "Intervention acceptée";
-                            terminerBtn.style.display = "inline-block";
-                            rejoindreBtn.style.display = "inline-block";
-                        }
-                        
-                        nomEleveSpan.textContent = seance["eleve"]["prenom"] + " " + seance["eleve"]["nom"];
-                        classeEleveSpan.textContent = seance["eleve"]["classe"] || "MISSINGNO";
-                        themeDemandeSpan.textContent = seance["theme"]["nom"] || "MISSINGNO";
-                        descriptionDemande.textContent = seance["description"] || "MISSINGNO";
-                        eleveLink.href = `./ficheEleve.html?id=${seance["eleve"]["id"]}`;
-                        
-                        idSeance = seance["id"];
-                        lienVisio = seance["lienVisio"];
-                    } else {
-                        const noSeanceContainer = document.getElementById("no-seance");
-                        noSeanceContainer.style.display = "block";
+                    const statutDemande = document.getElementById("statut-demande");
+                    const nomEleveSpan = document.getElementById("nom-eleve");
+                    const classeEleveSpan = document.getElementById("classe-eleve");
+                    const themeDemandeSpan = document.getElementById("theme-demande");
+                    const descriptionDemande = document.getElementById("description-demande");
+                    const eleveLink = document.getElementById("eleve-link");
+
+                    if (jsonResponse["statut"] === "EnAttente") {
+                        statutDemande.textContent = "Intervention en attente";
+                        refuserBtn.style.display = "inline-block";
+                        accepterBtn.style.display = "inline-block";
+                    } else if (jsonResponse["statut"] === "EnCours") {
+                        statutDemande.textContent = "Intervention acceptée";
+                        terminerBtn.style.display = "inline-block";
+                        rejoindreBtn.style.display = "inline-block";
                     }
+
+                    nomEleveSpan.textContent = jsonResponse["eleve"]["prenom"] + " " + jsonResponse["eleve"]["nom"];
+                    classeEleveSpan.textContent = jsonResponse["eleve"]["classe"] || "MISSINGNO";
+                    themeDemandeSpan.textContent = jsonResponse["theme"]["nom"] || "MISSINGNO";
+                    descriptionDemande.textContent = jsonResponse["messageDemande"] || "MISSINGNO";
+                    eleveLink.href = `./ficheEleve.html?id=${jsonResponse["eleve"]["id"]}`;
+
+                    idSeance = jsonResponse["id"];
+                    lienVisio = jsonResponse["lienVisio"];
+                } else {
+                    const noSeanceContainer = document.getElementById("no-seance");
+                    noSeanceContainer.style.display = "block";
                 }
             }
             

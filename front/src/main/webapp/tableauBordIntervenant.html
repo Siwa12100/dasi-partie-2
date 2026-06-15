@@ -22,6 +22,11 @@
         </header>
 
         <div id="osm-map"></div>
+        
+        <div class="details">
+            <p id="moyenneDuree"></p>
+            <p id="entretiensNb"></p>
+        </div>
 
         <h1 class="form-title">Historique</h1>
         
@@ -46,18 +51,22 @@
         </div>
 
         <script>
+            let map = null;
+            
             function initPage() {
                 recupererPrenomCompte();
                 listerHistoriqueIntervenant();
                 recupererStatistiques();
 
                 let element = document.getElementById('osm-map');
-                let map = L.map(element);
+                map = L.map(element);
                 L.tileLayer('http://{s}.tile.osm.org/{z}/{x}/{y}.png', {
                     attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
-                let target = L.latLng('47.50737', '19.04611');
+                let target = L.latLng('45.7576', '4.8834');
                 map.setView(target, 14);
+                
+                
             };
 
             async function recupererStatistiques() {
@@ -67,12 +76,11 @@
                 );
 
                 if (jsonResponse) {
-                    let element = document.getElementById('osm-map');
-                    let map = L.map(element);
-
-                    const statBlocks = document.querySelectorAll(".stat-block");
-                    statBlocks[0].querySelector("p").textContent = jsonResponse["moyenneDuree"] + " h";
-                    statBlocks[1].querySelector("p").textContent = jsonResponse["entretiensNb"] + " demandes";
+                    const moyenneDureeP = document.getElementById("moyenneDuree");
+                    moyenneDureeP.textContent = jsonResponse["moyenneDuree"] + " h";
+                    
+                    const entretiensNbP = document.getElementById("entretiensNb");
+                    entretiensNb.textContent = jsonResponse["entretiensNb"] + " demandes";
 
                     const colleges = jsonResponse["colleges"];
                     for (const college of colleges) {
@@ -81,9 +89,7 @@
                             .bindPopup(
                                 `<b>${college.nom || "Inconnu"}</b><br>` +
                                 `Adresse : ${college.adresse || "Inconnue"}<br>` +
-                                `Académie : ${college.academie || "Inconnue"}<br>` +
-                                `Privée : ${college.privee ? "Oui" : "Non"}<br>` +
-                                `IPS : ${college.ips || "Inconnu"}`
+                                `Académie : ${college.academie || "Inconnue"}<br>`
                             )
                             .addTo(map);
                     }
@@ -117,9 +123,6 @@
                                 <td><button onclick="voirDetails(` + sceance["id"] + `)">🔎</button></td>
                             </tr>
                         `;
-
-                        let target = L.latLng(sceance["eleve"]?.["college"]?.["latitude"] || 0, sceance["eleve"]?.["college"]?.["longitude"] || 0);
-                        L.marker(target).addTo(map);
                     }
                     tbodyContainer.innerHTML = html;
                 }
