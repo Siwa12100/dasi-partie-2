@@ -94,7 +94,7 @@
                         <p>Description :</p>
                         <p>` + jsonResponse["messageDemande"] + `</p>
                         <p>Bilan :</p>
-                        <p>` + jsonResponse["compteRendu"] + `</p>
+                        <p>` + (jsonResponse["compteRendu"] || "") + `</p>
                     `;
                     
                     detailsContainer.innerHTML = html;
