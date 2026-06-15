@@ -20,7 +20,7 @@ async function postRequest(url, body, genericErrorMessage, silentError) {
     }).then(
         async function(httpResponse) {
             const jsonResponse = await parseJsonSafe(httpResponse);
-            if (!httpResponse.ok || jsonResponse?.succes === false) {
+            if (!httpResponse.ok || (jsonResponse?.succes && jsonResponse.succes === false)) {
                 throw buildHttpError('POST', httpResponse.status, jsonResponse);
             }
             return jsonResponse;
@@ -41,7 +41,7 @@ async function getRequest(url, genericErrorMessage, silentError) {
     }).then(
         async function(httpResponse) {
             const jsonResponse = await parseJsonSafe(httpResponse);
-            if (!httpResponse.ok || jsonResponse?.succes === false) {
+            if (!httpResponse.ok || (jsonResponse?.succes && jsonResponse.succes === false)) {
                 throw buildHttpError('GET', httpResponse.status, jsonResponse);
             }
             return jsonResponse;
