@@ -20,7 +20,7 @@ public class DemanderSoutienAction extends Action {
             JsonObject body = Json.createReader(request.getInputStream()).readObject();
         
             Long idEleve = (Long) request.getAttribute(ActionServlet.REQUEST_ELEVE_ID);
-            Long idTheme = Long.valueOf(body.getString("idTheme"));
+            Long idTheme = Long.valueOf(body.getInt("idTheme"));
             String description = body.getString("description");
 
             Eleve eleve = new ServiceEleve().recupererEleve(idEleve);
